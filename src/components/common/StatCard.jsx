@@ -21,11 +21,14 @@ export const StatCard = ({
     purple: 'bg-purple-50 text-purple-600 border-purple-100',
   };
 
+  const Card = onClick ? 'button' : 'div';
+
   return (
-    <div
+    <Card
       onClick={onClick}
+      type={onClick ? 'button' : undefined}
       className={`group glass-card rounded-3xl p-5 hover-lift relative overflow-hidden ${
-        onClick ? 'cursor-pointer hover:border-indigo-300/80' : ''
+        onClick ? 'w-full text-left cursor-pointer hover:border-indigo-300/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500' : ''
       }`}
     >
       <div className="flex items-start justify-between">
@@ -60,7 +63,7 @@ export const StatCard = ({
           {subtext && <span className="text-slate-500">{subtext}</span>}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
 

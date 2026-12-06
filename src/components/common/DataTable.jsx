@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Search, ChevronDown, ChevronUp, ChevronsUpDown, Download, Printer } from 'lucide-react';
 
 export const DataTable = ({
@@ -45,6 +45,10 @@ export const DataTable = ({
 
   // Pagination
   const totalPages = Math.ceil(sortedData.length / pageSize) || 1;
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, totalPages));
+  }, [totalPages]);
+
   const paginatedData = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return sortedData.slice(start, start + pageSize);
@@ -79,7 +83,7 @@ export const DataTable = ({
   return (
     <div className="glass-card rounded-3xl overflow-hidden">
       {/* Top Controls */}
-      <div className="p-4 sm:flex sm:items-center sm:justify-between border-b border-slate-100 gap-3">
+      <div className="p-3 sm:p-4 sm:flex sm:items-center sm:justify-between border-b border-slate-100 gap-3">
         <div className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -94,7 +98,7 @@ export const DataTable = ({
           />
         </div>
 
-        <div className="flex items-center gap-2 mt-3 sm:mt-0">
+        <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-0">
           <button
             onClick={handleExportCSV}
             title="Export to CSV"
@@ -117,7 +121,7 @@ export const DataTable = ({
 
       {/* Table Content */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-600">
+        <table className="w-full min-w-[640px] text-left text-xs text-slate-600">
           <thead className="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/60">
             <tr>
               {columns.map((col, idx) => (
@@ -126,12 +130,17 @@ export const DataTable = ({
                   className={`px-4 py-3.5 ${col.sortable ? 'cursor-pointer select-none hover:text-slate-900' : ''} ${
                     col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''
                   }`}
-                  onClick={() => col.sortable && col.key && handleSort(col.key)}
+                  aria-sort={col.key && sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
-                  <div className={`inline-flex items-center gap-1.5 ${col.align === 'right' ? 'justify-end' : ''}`}>
-                    <span>{col.header}</span>
-                    {col.sortable && (
-                      <span className="text-slate-400">
+                  {col.sortable && col.key ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSort(col.key)}
+                      className={`inline-flex items-center gap-1.5 text-inherit focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded ${col.align === 'right' ? 'justify-end' : ''}`}
+                      aria-label={`${col.header} स्तंभानुसार क्रमवारी लावा`}
+                    >
+                      <span>{col.header}</span>
+                      <span className="text-slate-400" aria-hidden="true">
                         {sortConfig.key === col.key ? (
                           sortConfig.direction === 'asc' ? (
                             <ChevronUp className="w-3.5 h-3.5 text-indigo-600" />
@@ -142,8 +151,8 @@ export const DataTable = ({
                           <ChevronsUpDown className="w-3.5 h-3.5" />
                         )}
                       </span>
-                    )}
-                  </div>
+                    </button>
+                  ) : col.header}
                 </th>
               ))}
             </tr>
@@ -176,14 +185,14 @@ export const DataTable = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 flex items-center justify-between border-t border-slate-100 text-xs text-slate-500">
-        <div>
+      <div className="p-3 sm:p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-slate-100 text-xs text-slate-500">
+        <div className="text-center sm:text-left">
           एकूण <span className="font-bold text-slate-800">{sortedData.length}</span> पैकी{' '}
           <span className="font-bold text-slate-800">{sortedData.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}</span> ते{' '}
           <span className="font-bold text-slate-800">{Math.min(currentPage * pageSize, sortedData.length)}</span> नोंदी
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-center gap-1">
           <button
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
             disabled={currentPage === 1}

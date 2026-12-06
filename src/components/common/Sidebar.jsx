@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROLES } from '../../constants/roles';
@@ -23,6 +23,15 @@ import {
 
 export const Sidebar = ({ isOpen, onClose }) => {
   const { role, isPrincipal, isTeacher } = useAuth();
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const principalNav = [
     {
@@ -107,6 +116,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
       {/* Sidebar Container */}
       <aside
+        aria-label={isPrincipal ? 'मुख्याध्यापक नेव्हिगेशन' : 'शिक्षक नेव्हिगेशन'}
         className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-300 flex flex-col transition-transform duration-300 ease-in-out border-r border-white/10 shadow-2xl ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
       >
@@ -127,6 +137,8 @@ export const Sidebar = ({ isOpen, onClose }) => {
           </div>
           <button
             onClick={onClose}
+            type="button"
+            aria-label="नेव्हिगेशन मेनू बंद करा"
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 lg:hidden"
           >
             <X className="w-5 h-5" />
@@ -148,9 +160,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                       key={item.path}
                       to={item.path}
                       end={item.path === '/principal' || item.path === '/teacher'}
-                      onClick={() => {
-                        if (window.innerWidth < 1024) onClose();
-                      }}
+                      onClick={onClose}
                       className={({ isActive }) =>
                         `group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${isActive
                           ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/30 translate-x-0.5'
